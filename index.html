@@ -28875,7 +28875,12 @@ setTimeout(()=>{try{window.renderInventory?.();window.renderCharacterStatus?.();
         stage.appendChild(fx);setTimeout(function(){fx.remove()},620);
       }
     }
-    return original(visual);
+    var result=original(visual);
+    if(entry&&icon){
+      /* 專屬動作已在 sprite 上播放；移除共用前衝，避免兩段位移疊加衝過頭，投射物/命中特效保留。 */
+      icon.classList.remove('monster-motion-swipe','monster-motion-pounce','monster-motion-heavy','monster-motion-cast','monster-motion-ranged','monster-motion-boss','attack-anim-right');
+    }
+    return result;
   };
 })();
 </script>
