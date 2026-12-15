@@ -28821,3 +28821,61 @@ setTimeout(()=>{try{window.renderInventory?.();window.renderCharacterStatus?.();
   overflow:visible!important;
 }
 </style>
+
+<style id="parallel-three-kingdoms-attack-motion-v1">
+/* 平行三國專屬攻擊動作：每隻怪物依武器/職業有不同前搖、突進與收招，不改戰鬥數值。 */
+#monster-icon[class*="ptk-attack-"] > img.monster-sprite{transform-origin:50% 82%;will-change:transform,filter}
+#monster-icon.ptk-attack-shield > img.monster-sprite{animation:ptkShieldBash .72s cubic-bezier(.2,.8,.25,1) both!important}
+#monster-icon.ptk-attack-spear > img.monster-sprite{animation:ptkSpearThrust .66s cubic-bezier(.15,.85,.25,1) both!important}
+#monster-icon.ptk-attack-cavalry > img.monster-sprite{animation:ptkCavalryCharge .82s cubic-bezier(.2,.75,.2,1) both!important}
+#monster-icon.ptk-attack-archer > img.monster-sprite{animation:ptkArcherShot .7s ease-in-out both!important}
+#monster-icon.ptk-attack-fanchou > img.monster-sprite{animation:ptkHeavySlash .78s cubic-bezier(.2,.8,.2,1) both!important}
+#monster-icon.ptk-attack-zhangji > img.monster-sprite{animation:ptkHookSpear .72s cubic-bezier(.2,.8,.2,1) both!important}
+#monster-icon.ptk-attack-gaoshun > img.monster-sprite{animation:ptkShieldSlash .76s cubic-bezier(.2,.8,.2,1) both!important}
+#monster-icon.ptk-attack-liru > img.monster-sprite{animation:ptkDarkCast .84s ease-in-out both!important}
+#monster-icon.ptk-attack-dongzhuo > img.monster-sprite{animation:ptkBossCrush .9s cubic-bezier(.2,.8,.2,1) both!important}
+#monster-icon.ptk-lowhp > img.monster-sprite{filter:drop-shadow(0 0 14px rgba(255,70,40,.85)) saturate(1.25)}
+.ptk-slash-fx{position:absolute;left:38%;top:42%;width:190px;height:14px;border-radius:99px;pointer-events:none;z-index:18;background:linear-gradient(90deg,transparent,#fff,var(--ptk-color,#ffd166),transparent);box-shadow:0 0 16px var(--ptk-color,#ffd166);transform-origin:100% 50%;animation:ptkSlashFx .58s ease-out both}
+@keyframes ptkShieldBash{0%{transform:translateX(0) rotate(0)}28%{transform:translateX(26px) rotate(4deg) scale(.96)}48%{transform:translateX(-72px) rotate(-5deg) scale(1.08)}62%{transform:translateX(-58px) scale(1.04)}100%{transform:translateX(0)}}
+@keyframes ptkSpearThrust{0%{transform:translateX(0)}30%{transform:translateX(34px) rotate(3deg)}45%{transform:translateX(-88px) rotate(-3deg) scaleX(1.06)}58%{transform:translateX(-70px)}72%{transform:translateX(-84px)}100%{transform:translateX(0)}}
+@keyframes ptkCavalryCharge{0%{transform:translate(0,0)}24%{transform:translate(42px,4px) rotate(2deg)}46%{transform:translate(-105px,-16px) rotate(-4deg) scale(1.07)}60%{transform:translate(-82px,2px)}100%{transform:translate(0,0)}}
+@keyframes ptkArcherShot{0%{transform:translateX(0)}34%{transform:translateX(30px) rotate(2deg) scale(.97)}46%{transform:translateX(-16px) rotate(-2deg)}58%{transform:translateX(8px)}100%{transform:translateX(0)}}
+@keyframes ptkHeavySlash{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(30px,-22px) rotate(7deg)}50%{transform:translate(-76px,10px) rotate(-9deg) scale(1.08)}68%{transform:translate(-52px,4px) rotate(-4deg)}100%{transform:translate(0,0)}}
+@keyframes ptkHookSpear{0%{transform:translateX(0) rotate(0)}28%{transform:translateX(28px) rotate(-5deg)}48%{transform:translateX(-82px) rotate(5deg)}64%{transform:translateX(-48px) rotate(-7deg)}100%{transform:translateX(0)}}
+@keyframes ptkShieldSlash{0%{transform:translateX(0)}26%{transform:translateX(24px) scale(.96)}46%{transform:translateX(-68px) rotate(-6deg) scale(1.07)}62%{transform:translateX(-40px) rotate(4deg)}100%{transform:translateX(0)}}
+@keyframes ptkDarkCast{0%{transform:translateY(0) scale(1)}34%{transform:translateY(-24px) scale(1.05);filter:drop-shadow(0 0 18px rgba(168,85,247,.95))}55%{transform:translate(-34px,-12px) scale(1.1);filter:drop-shadow(0 0 26px rgba(220,80,255,1))}100%{transform:translateY(0) scale(1)}}
+@keyframes ptkBossCrush{0%{transform:translate(0,0) scale(1)}30%{transform:translate(34px,-28px) rotate(5deg) scale(1.04)}52%{transform:translate(-88px,14px) rotate(-7deg) scale(1.12)}70%{transform:translate(-60px,6px) scale(1.06)}100%{transform:translate(0,0) scale(1)}}
+@keyframes ptkSlashFx{0%{opacity:0;transform:rotate(28deg) scaleX(.25)}35%{opacity:1}100%{opacity:0;transform:rotate(-34deg) scaleX(1.25) translateX(-70px)}}
+@media (prefers-reduced-motion:reduce){#monster-icon[class*="ptk-attack-"] > img.monster-sprite,.ptk-slash-fx{animation-duration:.01ms!important}}
+</style>
+<script id="parallel-three-kingdoms-attack-motion-v1">
+(function(){
+  if(window.__parallelThreeKingdomsAttackMotionV1)return;
+  window.__parallelThreeKingdomsAttackMotionV1=true;
+  var MAP={
+    '玄鐵小盾衛':['shield','#9fd8ff'],'幽燼月槍卒':['spear','#c4b5fd'],'魘火踏騎':['cavalry','#ff8a3d'],
+    '幽弦弓手':['archer','#a7f3d0'],'樊稠將軍':['fanchou','#ffb020'],'張濟將軍':['zhangji','#67e8f9'],
+    '高順將軍':['gaoshun','#93c5fd'],'李儒':['liru','#e879f9'],'董卓':['dongzhuo','#ff4545']
+  };
+  var original=window.animateMonsterAttack;
+  if(typeof original!=='function')return;
+  window.animateMonsterAttack=function(visual){
+    var monster=(typeof currentMonster!=='undefined')?currentMonster:null;
+    var entry=monster&&MAP[monster.name];
+    var icon=document.getElementById('monster-icon');
+    var stage=document.getElementById('battle-stage');
+    if(entry&&icon){
+      var cls='ptk-attack-'+entry[0];
+      icon.classList.remove(cls,'ptk-lowhp');void icon.offsetWidth;
+      icon.classList.add(cls);
+      if(monster.maxHp&&monster.hp/monster.maxHp<=0.35)icon.classList.add('ptk-lowhp');
+      setTimeout(function(){icon.classList.remove(cls,'ptk-lowhp')},920);
+      if(stage&&entry[0]!=='archer'&&entry[0]!=='liru'){
+        var fx=document.createElement('span');fx.className='ptk-slash-fx';fx.style.setProperty('--ptk-color',entry[1]);fx.setAttribute('aria-hidden','true');
+        stage.appendChild(fx);setTimeout(function(){fx.remove()},620);
+      }
+    }
+    return original(visual);
+  };
+})();
+</script>
